@@ -1378,7 +1378,8 @@ jobs:
           }
           const dbProvider = contract.DATABASE_PROVIDER ?? ''
           if (!dbProvider) fail('MIGRATION_CONTRACT_MISSING', 'DATABASE_PROVIDER missing during full-chain revalidation.')
-          if (dbProvider.toLowerCase() === 'none') {
+          const gateAdopted = (contract.MIGRATION_GATE_ADOPTED ?? 'true').toLowerCase() !== 'false'
+          if (dbProvider.toLowerCase() === 'none' || !gateAdopted) {
             process.exit(0)
           }
 
