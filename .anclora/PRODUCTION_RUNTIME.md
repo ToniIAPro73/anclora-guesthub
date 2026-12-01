@@ -111,6 +111,7 @@ local or alternate database unless Toni explicitly requests it.
 MIGRATION_SYSTEM=Prisma ORM
 MIGRATION_STRATEGY=PRISMA_MIGRATE
 MIGRATION_DIRECTORY=./prisma/migrations
+MIGRATION_GATE_ADOPTED=false
 MIGRATION_RUNNER=npx prisma migrate deploy
 
 All schema migrations apply strictly against the designated production database.

@@ -536,6 +536,20 @@ jobs:
             process.exit(0)
           }
 
+          // Declared exemption (2026-12-01): a DB repository that has not adopted the D-2026-0055 runner yet
+          // promotes with a visible warning instead of MIGRATION_CONTRACT_MISSING. Opt-out only, never inferred.
+          if ((contract.MIGRATION_GATE_ADOPTED ?? 'true').toLowerCase() === 'false') {
+            setOutput('migration_gate_required', 'false')
+            setOutput('migration_runner_workflow', '')
+            setOutput('migration_environment', '')
+            setOutput('migration_attested_run_id', '')
+            setOutput('migration_attested_run_attempt', '')
+            setOutput('migration_manifest_sha256', '')
+            setOutput('migration_tree_sha256', '')
+            console.log('::warning::MIGRATION_GATE_NOT_ADOPTED: contract declares MIGRATION_GATE_ADOPTED=false; migration attestation skipped.')
+            process.exit(0)
+          }
+
           const migrationSystem = contract.MIGRATION_SYSTEM ?? ''
           const rawMigDir = contract.MIGRATION_DIRECTORY ?? ''
           const runnerWorkflow = contract.MIGRATION_RUNNER_WORKFLOW ?? ''
@@ -1224,7 +1238,8 @@ jobs:
           const dbProvider = contract.DATABASE_PROVIDER ?? ''
           if (!dbProvider) fail('MIGRATION_CONTRACT_MISSING', 'DATABASE_PROVIDER missing during pre-push revalidation.')
           const gateOnStaging = (contract.MIGRATION_GATE_ON_STAGING ?? 'false').toLowerCase() === 'true'
-          if (dbProvider.toLowerCase() === 'none' || (target === 'staging' && !gateOnStaging)) {
+          const gateAdopted = (contract.MIGRATION_GATE_ADOPTED ?? 'true').toLowerCase() !== 'false'
+          if (dbProvider.toLowerCase() === 'none' || !gateAdopted || (target === 'staging' && !gateOnStaging)) {
             process.exit(0)
           }
 
