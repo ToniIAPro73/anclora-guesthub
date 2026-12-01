@@ -51,6 +51,10 @@ jobs:
       required_checks: ${{ steps.source.outputs.required_checks }}
       authorized_apps: ${{ steps.source.outputs.authorized_apps }}
       migration_gate_required: ${{ steps.migration_gate.outputs.migration_gate_required }}
+      database_provider: ${{ steps.migration_gate.outputs.database_provider }}
+      migration_gate_adopted: ${{ steps.migration_gate.outputs.migration_gate_adopted }}
+      migration_gate_on_staging: ${{ steps.migration_gate.outputs.migration_gate_on_staging }}
+      migration_directory: ${{ steps.migration_gate.outputs.migration_directory }}
       migration_runner_workflow: ${{ steps.migration_gate.outputs.migration_runner_workflow }}
       migration_environment: ${{ steps.migration_gate.outputs.migration_environment }}
       migration_attested_run_id: ${{ steps.migration_gate.outputs.migration_attested_run_id }}
@@ -504,6 +508,10 @@ jobs:
             fail('MIGRATION_CONTRACT_MISSING', '.anclora/PRODUCTION_RUNTIME.md missing at source SHA.')
           }
           const contract = parseRuntimeContract(contractRaw)
+          setOutput('database_provider', contract.DATABASE_PROVIDER ?? '')
+          setOutput('migration_gate_adopted', (contract.MIGRATION_GATE_ADOPTED ?? 'true').toLowerCase())
+          setOutput('migration_gate_on_staging', (contract.MIGRATION_GATE_ON_STAGING ?? 'false').toLowerCase())
+          setOutput('migration_directory', contract.MIGRATION_DIRECTORY ?? '')
 
           const dbProvider = contract.DATABASE_PROVIDER ?? ''
           if (!dbProvider) {
@@ -1202,6 +1210,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ needs.verify.outputs.source_sha }}
           TARGET: ${{ inputs.target }}
+          DATABASE_PROVIDER: ${{ needs.verify.outputs.database_provider }}
+          MIGRATION_GATE_ADOPTED: ${{ needs.verify.outputs.migration_gate_adopted }}
+          MIGRATION_GATE_ON_STAGING: ${{ needs.verify.outputs.migration_gate_on_staging }}
+          MIGRATION_DIRECTORY: ${{ needs.verify.outputs.migration_directory }}
+          MIGRATION_RUNNER_WORKFLOW: ${{ needs.verify.outputs.migration_runner_workflow }}
           MIGRATION_GATE_REQUIRED: ${{ needs.verify.outputs.migration_gate_required }}
           MIGRATION_ATTESTED_RUN_ID: ${{ needs.verify.outputs.migration_attested_run_id }}
           MIGRATION_ATTESTED_RUN_ATTEMPT: ${{ needs.verify.outputs.migration_attested_run_attempt }}
@@ -1224,21 +1237,10 @@ jobs:
           const repo = (process.env.GITHUB_REPOSITORY ?? '').trim()
           if (!/^[0-9a-f]{40}$/i.test(sourceSha)) fail('MIGRATION_RACE_DETECTED', 'Invalid SOURCE_SHA.')
 
-          let contractRaw = ''
-          try {
-            contractRaw = execFileSync('git', ['show', `${sourceSha}:.anclora/PRODUCTION_RUNTIME.md`], { encoding: 'utf8' })
-          } catch {
-            fail('MIGRATION_CONTRACT_MISSING', 'Missing .anclora/PRODUCTION_RUNTIME.md during pre-push revalidation.')
-          }
-          const contract = {}
-          for (const line of contractRaw.split(/\r?\n/)) {
-            const m = /^([A-Z][A-Z0-9_]*)=(.*)$/.exec(line)
-            if (m) contract[m[1]] = m[2].trim()
-          }
-          const dbProvider = contract.DATABASE_PROVIDER ?? ''
+          const dbProvider = process.env.DATABASE_PROVIDER ?? ''
           if (!dbProvider) fail('MIGRATION_CONTRACT_MISSING', 'DATABASE_PROVIDER missing during pre-push revalidation.')
-          const gateOnStaging = (contract.MIGRATION_GATE_ON_STAGING ?? 'false').toLowerCase() === 'true'
-          const gateAdopted = (contract.MIGRATION_GATE_ADOPTED ?? 'true').toLowerCase() !== 'false'
+          const gateOnStaging = (process.env.MIGRATION_GATE_ON_STAGING ?? 'false') === 'true'
+          const gateAdopted = (process.env.MIGRATION_GATE_ADOPTED ?? 'true') !== 'false'
           if (dbProvider.toLowerCase() === 'none' || !gateAdopted || (target === 'staging' && !gateOnStaging)) {
             process.exit(0)
           }
@@ -1246,12 +1248,12 @@ jobs:
           const attestedRunId = Number(process.env.MIGRATION_ATTESTED_RUN_ID ?? '')
           const attestedAttempt = Number(process.env.MIGRATION_ATTESTED_RUN_ATTEMPT ?? '1')
           const expectedTree = (process.env.MIGRATION_TREE_SHA256 ?? '').trim()
-          const runnerWorkflow = contract.MIGRATION_RUNNER_WORKFLOW ?? ''
+          const runnerWorkflow = process.env.MIGRATION_RUNNER_WORKFLOW ?? ''
           if (!runnerWorkflow || !Number.isInteger(attestedRunId) || attestedRunId <= 0 || !/^[0-9a-f]{64}$/.test(expectedTree)) {
             fail('MIGRATION_RACE_DETECTED', 'Missing attested migration metadata prior to push.')
           }
 
-          const normalizedDir = (contract.MIGRATION_DIRECTORY ?? '').replace(/^\.\//, '').replace(/\/+$/, '')
+          const normalizedDir = (process.env.MIGRATION_DIRECTORY ?? '').replace(/^\.\//, '').replace(/\/+$/, '')
           const treeFiles = execFileSync('git', ['ls-tree', '-r', '--name-only', sourceSha], { encoding: 'utf8' })
             .split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
           const prismaPattern = new RegExp(`^${normalizedDir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/([^/]+)/migration\\.sql$`)
@@ -1344,6 +1346,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ needs.verify.outputs.source_sha }}
           TARGET: full
+          DATABASE_PROVIDER: ${{ needs.verify.outputs.database_provider }}
+          MIGRATION_GATE_ADOPTED: ${{ needs.verify.outputs.migration_gate_adopted }}
+          MIGRATION_DIRECTORY: ${{ needs.verify.outputs.migration_directory }}
+          MIGRATION_RUNNER_WORKFLOW: ${{ needs.verify.outputs.migration_runner_workflow }}
           MIGRATION_GATE_REQUIRED: ${{ needs.verify.outputs.migration_gate_required }}
           MIGRATION_ATTESTED_RUN_ID: ${{ needs.verify.outputs.migration_attested_run_id }}
           MIGRATION_ATTESTED_RUN_ATTEMPT: ${{ needs.verify.outputs.migration_attested_run_attempt }}
@@ -1365,20 +1371,9 @@ jobs:
           const repo = (process.env.GITHUB_REPOSITORY ?? '').trim()
           if (!/^[0-9a-f]{40}$/i.test(sourceSha)) fail('MIGRATION_RACE_DETECTED', 'Invalid SOURCE_SHA.')
 
-          let contractRaw = ''
-          try {
-            contractRaw = execFileSync('git', ['show', `${sourceSha}:.anclora/PRODUCTION_RUNTIME.md`], { encoding: 'utf8' })
-          } catch {
-            fail('MIGRATION_CONTRACT_MISSING', 'Missing .anclora/PRODUCTION_RUNTIME.md during full-chain revalidation.')
-          }
-          const contract = {}
-          for (const line of contractRaw.split(/\r?\n/)) {
-            const m = /^([A-Z][A-Z0-9_]*)=(.*)$/.exec(line)
-            if (m) contract[m[1]] = m[2].trim()
-          }
-          const dbProvider = contract.DATABASE_PROVIDER ?? ''
+          const dbProvider = process.env.DATABASE_PROVIDER ?? ''
           if (!dbProvider) fail('MIGRATION_CONTRACT_MISSING', 'DATABASE_PROVIDER missing during full-chain revalidation.')
-          const gateAdopted = (contract.MIGRATION_GATE_ADOPTED ?? 'true').toLowerCase() !== 'false'
+          const gateAdopted = (process.env.MIGRATION_GATE_ADOPTED ?? 'true') !== 'false'
           if (dbProvider.toLowerCase() === 'none' || !gateAdopted) {
             process.exit(0)
           }
@@ -1386,12 +1381,12 @@ jobs:
           const attestedRunId = Number(process.env.MIGRATION_ATTESTED_RUN_ID ?? '')
           const attestedAttempt = Number(process.env.MIGRATION_ATTESTED_RUN_ATTEMPT ?? '1')
           const expectedTree = (process.env.MIGRATION_TREE_SHA256 ?? '').trim()
-          const runnerWorkflow = contract.MIGRATION_RUNNER_WORKFLOW ?? ''
+          const runnerWorkflow = process.env.MIGRATION_RUNNER_WORKFLOW ?? ''
           if (!runnerWorkflow || !Number.isInteger(attestedRunId) || attestedRunId <= 0 || !/^[0-9a-f]{64}$/.test(expectedTree)) {
             fail('MIGRATION_RACE_DETECTED', 'Missing attested migration metadata prior to full-chain push.')
           }
 
-          const normalizedDir = (contract.MIGRATION_DIRECTORY ?? '').replace(/^\.\//, '').replace(/\/+$/, '')
+          const normalizedDir = (process.env.MIGRATION_DIRECTORY ?? '').replace(/^\.\//, '').replace(/\/+$/, '')
           const treeFiles = execFileSync('git', ['ls-tree', '-r', '--name-only', sourceSha], { encoding: 'utf8' })
             .split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
           const prismaPattern = new RegExp(`^${normalizedDir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/([^/]+)/migration\\.sql$`)
