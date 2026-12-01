@@ -544,6 +544,8 @@ jobs:
           const declaredManifestPath = contract.MIGRATION_MANIFEST_PATH ?? ''
           const cryptoMode = (contract.MIGRATION_CRYPTO_ATTESTATION ?? 'optional').toLowerCase()
           const gateOnStaging = (contract.MIGRATION_GATE_ON_STAGING ?? 'false').toLowerCase() === 'true'
+          // D-2026-0055 amendment (2026-12-01): human approval in the migration Environment is opt-in.
+          const approvalRequired = (contract.PROMOTION_MIGRATION_APPROVAL_REQUIRED ?? 'false').toLowerCase() === 'true'
 
           if (!migrationSystem || migrationSystem.toLowerCase() === 'none' ||
               !rawMigDir || rawMigDir.toLowerCase() === 'none' ||
@@ -777,16 +779,18 @@ jobs:
             fail('MIGRATION_APPROVAL_MISSING', `Deployment in ${migrationEnv} for ${selectedRun.head_sha} lacks success status bound to run ${selectedRun.id}.`)
           }
 
-          const approvals = ghArray(`repos/${repo}/actions/runs/${selectedRun.id}/approvals`)
-          const envApprovals = approvals.filter(
-            (a) => a && Array.isArray(a.environments) && a.environments.some((e) => e && e.name === migrationEnv),
-          )
-          if (approvals.length > 0 && envApprovals.length === 0) {
-            fail('MIGRATION_ENVIRONMENT_MISMATCH', `Run ${selectedRun.id} approvals reference wrong environment instead of ${migrationEnv}.`)
-          }
-          const validApproval = envApprovals.some((a) => a.state === 'approved' && a.user && typeof a.user.login === 'string' && a.user.login.length > 0)
-          if (!validApproval) {
-            fail('MIGRATION_APPROVAL_MISSING', `Run ${selectedRun.id} has no approved reviewer record for ${migrationEnv}.`)
+          if (approvalRequired) {
+            const approvals = ghArray(`repos/${repo}/actions/runs/${selectedRun.id}/approvals`)
+            const envApprovals = approvals.filter(
+              (a) => a && Array.isArray(a.environments) && a.environments.some((e) => e && e.name === migrationEnv),
+            )
+            if (approvals.length > 0 && envApprovals.length === 0) {
+              fail('MIGRATION_ENVIRONMENT_MISMATCH', `Run ${selectedRun.id} approvals reference wrong environment instead of ${migrationEnv}.`)
+            }
+            const validApproval = envApprovals.some((a) => a.state === 'approved' && a.user && typeof a.user.login === 'string' && a.user.login.length > 0)
+            if (!validApproval) {
+              fail('MIGRATION_APPROVAL_MISSING', `Run ${selectedRun.id} has no approved reviewer record for ${migrationEnv}.`)
+            }
           }
 
           const artifacts = ghPaginatedList(`repos/${repo}/actions/runs/${selectedRun.id}/artifacts`, 'artifacts')
