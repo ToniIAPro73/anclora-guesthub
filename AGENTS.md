@@ -101,10 +101,10 @@ memanto memory sync --project-dir .
 
 La política canónica del workspace y `.anclora/PRODUCTION_RUNTIME.md` sustituyen las antiguas instrucciones de ramas `feat/*` y commits automáticos de esta guía.
 
-1. Trabaja directamente en `development` y deja los cambios locales sin commit ni push.
+1. Trabaja directamente en `development`.
 2. Ejecuta las comprobaciones proporcionales a `QA_MODE` y presenta los cambios en el entorno de desarrollo.
-3. Espera la validación expresa de Toni. Solo esa validación autoriza el commit y push a `origin/development`.
-4. Después del push, espera a que Toni revise Preview. Solo `PROMOTE=FULL` autoriza la promoción completa `staging → production → main`.
+3. El commit y el push a `origin/development` los decide la instrucción del propietario.
+4. Solo `PROMOTE=FULL` autoriza la promoción completa `staging → production → main`.
 5. Despacha un único workflow de cadena completa. No esperes ni consultes el estado de CI, despliegues o workflow, ni verifiques las ramas entre saltos; Toni revisa los entornos resultantes.
 
 Nunca uses `git push --force`, hagas commit directamente en `staging`, `production` o `main`, ni toques secretos o variables reales de Vercel.
@@ -136,9 +136,8 @@ Todo desarrollo en este repo sigue la metodología SDD vigente del ecosistema An
 ### Flujo de trabajo Git
 
 - Rama de trabajo: `development`; no crear ramas temporales por defecto.
-- Mantén cambios locales y sin commit hasta que Toni los valide expresamente en el entorno de desarrollo.
-- Tras esa validación, crea el commit y haz push a `origin/development`.
-- Espera la revisión de Preview; solo `PROMOTE=FULL` inicia la cadena completa `staging → production → main`.
+- El commit y el push a `origin/development` los decide la instrucción del propietario.
+- Solo `PROMOTE=FULL` inicia la cadena completa `staging → production → main`.
 - El agente despacha un workflow asíncrono de cadena completa y no espera CI/despliegues ni verifica ramas entre saltos. Toni revisa los entornos resultantes.
 - Nunca commitear directamente en `main`, `staging` ni `production`.
 
@@ -161,7 +160,7 @@ Toda feature o fix sigue este flujo antes de escribir código:
 - Crear tasks: `sdd/features/<nombre>/<nombre>-tasks-v1.md`
 - Implementar tarea a tarea (tests primero)
 - Validar contra criterios de aceptación de la spec
-- Tras validar la spec, presentar los cambios en `development` y esperar la validación expresa de Toni antes de commit/push; el flujo normal no requiere PR.
+- Tras validar la spec, presentar los cambios en `development`; el commit y el push los decide la instrucción del propietario; el flujo normal no requiere PR.
 
 ### Reglas obligatorias
 

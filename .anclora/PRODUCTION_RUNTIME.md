@@ -1,11 +1,10 @@
 # Canonical user review and release protocol — workspace policy v2.2
-CHANGES_REMAIN_UNCOMMITTED_UNTIL_VALIDATED=true
 AUTO_PUSH_DEVELOPMENT=false
 PREVIEW_VALIDATION_REQUIRED_BEFORE_PROMOTION=false
 PROMOTION_REQUIRES_PREVIEW_REVIEWED_SHA=false
-PROMOTION_PROTOCOL=Local changes -> explicit Toni validation in development -> commit/push development -> PROMOTE=FULL + exact current development SHA -> one asynchronous full-chain workflow; workspace Preview-review exception applies
+PROMOTION_PROTOCOL=Commit/push to development when the owner's instruction includes them -> explicit PROMOTE=FULL (authorization lasts for the task and its scope) + exact published development SHA -> one asynchronous full-chain workflow
 
-Toni validates every change in the development environment before the agent commits or pushes it. Under the active temporary workspace exception, Preview review is not required before promotion. Only Toni's exact PROMOTE=FULL token authorizes the complete ordered staging -> production -> main chain, using the exact current development SHA. The agent dispatches one full-chain workflow per repository, does not wait for or poll CI/deployment/workflow completion, and does not verify individual target branches. That workflow rejects failed source status and branch divergence, permits pending checks, validates all target branches before writing, and updates all three refs sequentially with fast-forward pushes. Toni reviews the resulting environments.
+The owner's instruction to commit and push is enough (D-2026-0064); there is no prior validation step. Promotion is a separate act: only an explicit `PROMOTE=FULL` authorizes the ordered `development` -> `staging` -> `production` -> `main` workflow for the repositories it names, using the exact published `development` SHA, and the authorization lasts for the task and its scope (D-2026-0065). The agent dispatches one full-chain workflow per repository, does not wait for or poll CI/deployment/workflow completion, and does not verify individual target branches. That workflow rejects failed source status and branch divergence, permits pending checks, validates all target branches before writing, and updates all three refs sequentially with fast-forward pushes. Toni reviews the promoted environments.
 
 # Anclora Guesthub — Production Runtime Manifest
 
@@ -43,7 +42,6 @@ TOKEN_ECONOMY_POLICY=ADAPTIVE
 QA_MODE_DEFAULT=AUTO
 AUTO_PUSH_WORK_BRANCH=false
 AUTO_COMMIT_AFTER_VALIDATION=false
-COMMIT_PUSH_REQUIRES_EXPLICIT_USER_VALIDATION=true
 DEVELOPMENT_VALIDATION_REQUIRED=true
 STOP_AFTER_DEVELOPMENT_PUSH=true
 PUSH_TARGET=origin/development
