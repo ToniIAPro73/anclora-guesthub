@@ -91,7 +91,7 @@ memanto memory sync --project-dir .
 
 ### Regla base
 
-Trabaja directamente en la rama existente `development`; no crees ramas de tarea ni worktrees para el trabajo normal. Comprueba la rama y el estado antes de editar y conserva el trabajo previo que encuentres. Mantén los cambios locales sin commit ni push hasta que Toni valide el resultado en el entorno de desarrollo. Tras su validación expresa, haz commit y push a `origin/development`. Después espera la revisión de Preview; solo `PROMOTE=FULL` autoriza la promoción completa según la política canónica del workspace. No promociones automáticamente ni esperes a que terminen CI o despliegues.
+Trabaja directamente en la rama existente `development`; no crees ramas de tarea ni worktrees para el trabajo normal. Comprueba la rama y el estado antes de editar y conserva el trabajo previo que encuentres. Entrega continua (D-2026-0066): el trabajo terminado y validado se publica, promociona (`development → staging → production → main`), despliega, comprueba y sincroniza sin pedir confirmación, salvo restricción expresa del propietario.
 
 <!-- ANCLORA-AOS:START -->
 # Claude adapter

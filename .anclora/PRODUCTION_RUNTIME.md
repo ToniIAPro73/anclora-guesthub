@@ -1,10 +1,8 @@
 # Canonical user review and release protocol — workspace policy v2.2
-AUTO_PUSH_DEVELOPMENT=false
 PREVIEW_VALIDATION_REQUIRED_BEFORE_PROMOTION=false
 PROMOTION_REQUIRES_PREVIEW_REVIEWED_SHA=false
-PROMOTION_PROTOCOL=Commit/push to development when the owner's instruction includes them -> explicit PROMOTE=FULL (authorization lasts for the task and its scope) + exact published development SHA -> one asynchronous full-chain workflow
 
-The owner's instruction to commit and push is enough (D-2026-0064); there is no prior validation step. Promotion is a separate act: only an explicit `PROMOTE=FULL` authorizes the ordered `development` -> `staging` -> `production` -> `main` workflow for the repositories it names, using the exact published `development` SHA, and the authorization lasts for the task and its scope (D-2026-0065). The agent dispatches one full-chain workflow per repository, does not wait for or poll CI/deployment/workflow completion, and does not verify individual target branches. That workflow rejects failed source status and branch divergence, permits pending checks, validates all target branches before writing, and updates all three refs sequentially with fast-forward pushes. Toni reviews the promoted environments.
+Finished and validated work has standing authorization (D-2026-0066): commit, push `development`, wait for CI, promote through `.github/workflows/promote.yml` (`development` -> `staging` -> `production` -> `main`, fast-forward only), verify the effective deployment and `aos sync`. The owner's express restrictions and this repository's own steps in this manifest prevail.
 
 # Anclora Guesthub — Production Runtime Manifest
 
@@ -12,38 +10,25 @@ PRODUCTION_RUNTIME_MANIFEST_VERSION=2.0
 PROMOTION_REPORT=SINGLE_SUMMARY_AT_END
 PROMOTION_PARALLEL_ACROSS_REPOS=true
 PROMOTION_MULTI_REPO_SCOPE_ALLOWED=true
-PROMOTION_USER_VERIFIES_EACH_BRANCH=true
-PROMOTION_AGENT_PER_HOP_VERIFICATION=false
-PROMOTION_AGENT_POLLS_CI_OR_DEPLOYMENT=false
 PROMOTION_DISPATCH_FULL_CHAIN_ONCE=true
-PROMOTION_DISPATCH_IMMEDIATELY=true
-PROMOTION_AGENT_WAITS_FOR_SOURCE_CI=false
-PROMOTION_WAIT_FOR_WORKFLOW_COMPLETION=false
 PROMOTION_STOP_ON_GATE_FAILURE=true
 PROMOTION_REQUIRES_PRE_STEP_GATES=true
-PROMOTION_AUTHORIZATION_TOKEN=PROMOTE=FULL
 PROMOTION_MECHANISM=.github/workflows/promote.yml
 PROMOTION_FLOW=development->staging->production->main
 PROMOTION_SUPPORTED=true
+PROMOTION_AUTHORIZATION=STANDING
 PROMOTION_REQUIRED_CHECKS=quality
 PROMOTION_AUTHORIZED_CHECK_APPS=github-actions
 SECRET_COMMIT_FORBIDDEN=true
 SECRET_OUTPUT_FORBIDDEN=true
 PROMOTION_FORCE_PUSH_ALLOWED=false
-PROMOTION_AUTHORIZATION_CLEAR_ON_UNAUTHORIZED_PROMPT=false
-PROMOTION_AUTHORIZATION_CLEAR_ON_NEW_SESSION=true
-PROMOTION_AUTHORIZATION_SCOPE=CURRENT_TASK_OR_CONVERSATION
-AUTO_PROMOTE=false
 TEST_EXECUTION_POLICY=BATCHED
 STOP_WHEN_SUFFICIENT_EVIDENCE=true
 CAVEMAN_GRANULARITY=TASK
 CAVEMAN_MODE_DEFAULT=AUTO
 TOKEN_ECONOMY_POLICY=ADAPTIVE
 QA_MODE_DEFAULT=AUTO
-AUTO_PUSH_WORK_BRANCH=false
-AUTO_COMMIT_AFTER_VALIDATION=false
 DEVELOPMENT_VALIDATION_REQUIRED=true
-STOP_AFTER_DEVELOPMENT_PUSH=true
 PUSH_TARGET=origin/development
 FEATURE_BRANCHES=DISALLOWED
 DEFAULT_BRANCH=development
@@ -157,7 +142,6 @@ QA_MINIMUM_FOR_DATABASE_MIGRATION=FULL
 QA_MINIMUM_FOR_AUTH=FULL
 QA_MINIMUM_FOR_RELEASE_PROMOTION=FULL
 
-
 QA_AUTH_MODEL=DEDICATED_USER
 QA_IS_DEDICATED=true
 QA_IS_REAL_USER=false
@@ -180,8 +164,6 @@ QA_ACCESS_REQUEST_STATUS=Production isolated QA organization and reviewer record
 For dedicated human QA: Use designated production test identity. Never use Toni's personal account or operational admins as QA accounts. Never delete test account after testing.
 
 ## 11. Git Branch & Operational Policy
-
-PROMOTION_POLICY=Default development-only operation; no automatic promotion. Explicit current-task user authorization permits only the repository-supported governed promotion path, subject to all gates.
 
 <!-- ANCLORA-AOS:START -->
 ANCLORA_AOS_AUTHORITY=anclora-governance

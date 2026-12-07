@@ -103,9 +103,7 @@ La política canónica del workspace y `.anclora/PRODUCTION_RUNTIME.md` sustituy
 
 1. Trabaja directamente en `development`.
 2. Ejecuta las comprobaciones proporcionales a `QA_MODE` y presenta los cambios en el entorno de desarrollo.
-3. El commit y el push a `origin/development` los decide la instrucción del propietario.
-4. Solo `PROMOTE=FULL` autoriza la promoción completa `staging → production → main`.
-5. Despacha un único workflow de cadena completa. No esperes ni consultes el estado de CI, despliegues o workflow, ni verifiques las ramas entre saltos; Toni revisa los entornos resultantes.
+3. Entrega continua (D-2026-0066): el trabajo terminado y validado se publica, promociona (`development → staging → production → main`), despliega, comprueba y sincroniza sin pedir confirmación, salvo restricción expresa del propietario.
 
 Nunca uses `git push --force`, hagas commit directamente en `staging`, `production` o `main`, ni toques secretos o variables reales de Vercel.
 
@@ -136,9 +134,7 @@ Todo desarrollo en este repo sigue la metodología SDD vigente del ecosistema An
 ### Flujo de trabajo Git
 
 - Rama de trabajo: `development`; no crear ramas temporales por defecto.
-- El commit y el push a `origin/development` los decide la instrucción del propietario.
-- Solo `PROMOTE=FULL` inicia la cadena completa `staging → production → main`.
-- El agente despacha un workflow asíncrono de cadena completa y no espera CI/despliegues ni verifica ramas entre saltos. Toni revisa los entornos resultantes.
+- Entrega continua (D-2026-0066): el trabajo terminado y validado se publica, promociona (`development → staging → production → main`), despliega, comprueba y sincroniza sin pedir confirmación, salvo restricción expresa del propietario.
 - Nunca commitear directamente en `main`, `staging` ni `production`.
 
 ### Principios de desarrollo (Specboot)
