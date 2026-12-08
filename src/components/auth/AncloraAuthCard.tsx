@@ -7,6 +7,7 @@ type AncloraAuthCardProps = {
   description?: string;
   children?: React.ReactNode;
   footer?: React.ReactNode;
+  className?: string;
 };
 
 export function AncloraAuthCard({
@@ -16,9 +17,10 @@ export function AncloraAuthCard({
   description,
   children,
   footer,
+  className = "",
 }: AncloraAuthCardProps) {
   return (
-    <section className={`auth-card auth-card-${mode}`} aria-label={title ?? "Acceso a Anclora GuestHub"}>
+    <section className={`auth-card auth-card-${mode} ${className}`} aria-label={title ?? "Acceso a Anclora GuestHub"}>
       <header className="auth-card-header">
         <AppLogo size={50} showName={false} variant="mark" />
         <div className="auth-card-divider" aria-hidden="true" />

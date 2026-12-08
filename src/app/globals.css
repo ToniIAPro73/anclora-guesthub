@@ -207,6 +207,37 @@ button[aria-disabled="true"]:hover {
   scrollbar-color: color-mix(in srgb, var(--accent) 42%, transparent) transparent;
 }
 
+.auth-card-identity {
+  min-height: min(560px, calc(100svh - 24px));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.auth-card-identity .auth-card-action.btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  border-radius: 16px;
+  background: #fbbf24;
+  color: #0f172a;
+}
+
+.auth-card-identity .auth-card-app-name {
+  display: none;
+}
+
+.auth-card-identity .auth-card-title {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.auth-card-identity .auth-card-action.btn-primary:hover {
+  background: #fcd34d;
+}
+
 .auth-card:hover {
   transform: scale(1.018);
   box-shadow: 0 48px 100px -35px color-mix(in srgb, var(--accent) 62%, transparent);
