@@ -238,6 +238,35 @@ button[aria-disabled="true"]:hover {
   background: #fcd34d;
 }
 
+.auth-screen-identity {
+  overflow: hidden;
+  background: radial-gradient(circle at top, color-mix(in srgb, var(--accent) 18%, transparent), transparent 38%), linear-gradient(135deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 84%, var(--accent)) 48%, var(--surface) 100%);
+}
+.dark .auth-screen-identity,
+:root:not(.light) .auth-screen-identity {
+  background: radial-gradient(circle at top, color-mix(in srgb, var(--accent) 16%, transparent), transparent 36%), linear-gradient(135deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 92%, var(--accent)) 48%, var(--surface) 100%);
+}
+.auth-card-identity-elevated {
+  min-height: min(560px, calc(100dvh - 32px));
+  max-height: none;
+  overflow: visible;
+  border-color: color-mix(in srgb, var(--accent) 18%, var(--border));
+  border-radius: 24px;
+  background: radial-gradient(28rem 20rem at 50% -15%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 62%), linear-gradient(180deg, color-mix(in srgb, var(--surface) 94%, transparent), color-mix(in srgb, var(--bg) 98%, transparent));
+  box-shadow: 0 32px 80px -40px color-mix(in srgb, var(--accent) 45%, transparent);
+  transition: transform 300ms ease-out, box-shadow 300ms ease-out;
+}
+.auth-card.auth-card-identity-elevated:hover { transform: scale(1.018); box-shadow: 0 48px 100px -35px color-mix(in srgb, var(--accent) 65%, transparent); }
+.auth-card-identity-elevated .auth-card-header { padding: 20px 24px 12px; }
+.auth-card-identity-elevated .auth-card-divider { background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+.auth-card-identity-elevated .auth-card-body { padding: 0 24px 24px; }
+.auth-card-identity-elevated .auth-card-title { margin: 0; color: var(--fg); font-size: 14px; line-height: 20px; }
+.auth-card-identity-elevated .auth-card-description { margin-top: 16px; }
+.auth-card-identity-elevated .auth-card-action { margin-top: 12px; }
+.auth-card-identity-elevated .auth-card-action.btn-primary { background: var(--accent); color: var(--accent-contrast); }
+.auth-card-identity-elevated .auth-card-action.btn-primary:hover { background: color-mix(in srgb, var(--accent) 82%, white); }
+.auth-card-identity-elevated .auth-card-footer { padding: 0 24px 24px; color: var(--muted); font-size: 12px; }
+
 .auth-card:hover {
   transform: scale(1.018);
   box-shadow: 0 48px 100px -35px color-mix(in srgb, var(--accent) 62%, transparent);

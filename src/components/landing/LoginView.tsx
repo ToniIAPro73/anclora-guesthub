@@ -130,20 +130,16 @@ export function LoginView({ identityEnabled = false, identityError }: { identity
           ? { title: "Tu acceso aún no está activado", body: "GuestHub está disponible para participantes aprobados del piloto. Solicita acceso y te contactaremos." }
           : { title: retryRequired ? "No se pudo completar el acceso" : "El acceso no está disponible ahora", body: retryRequired ? "Vuelve a intentarlo en unos segundos." : "Inténtalo más tarde o solicita información del piloto." };
     return (
-      <main className="auth-screen-bg flex min-h-[100svh] flex-col items-center justify-center px-4 py-3">
+      <main className="auth-screen-identity relative flex min-h-[100dvh] items-center justify-center px-4 pb-4 pt-16 min-[1024px]:pt-4">
         <LoginPreferences />
         <div className="w-full max-w-[460px]">
           <AncloraAuthCard
             mode={identityError ? "gate" : "login"}
-            className="auth-card-identity"
+            className="auth-card-identity auth-card-identity-elevated"
             badge=""
             title={identityError ? errorCopy.title : "Anclora GuestHub"}
-            description={identityError ? errorCopy.body : locale === "en"
-              ? "Continue with Anclora Identity. GuestHub access requires pilot approval."
-              : locale === "de"
-                ? "Melde dich mit Anclora Identity an. Der Zugang zu GuestHub erfordert eine Pilotfreigabe."
-                : "Continúa con Anclora Identity. El acceso a GuestHub requiere aprobación del piloto."}
-            footer={<p>{locale === "en" ? "Secure authentication by Anclora Identity" : locale === "de" ? "Sichere Authentifizierung über Anclora Identity" : "Autenticación segura por Anclora Identity"}</p>}
+            description={identityError ? errorCopy.body : undefined}
+            footer={<p>Anclora Identity</p>}
           >
             {identityError && membershipRequired ? (
               <a className="btn-primary auth-card-action" href="/piloto">{locale === "en" ? "Request pilot access" : locale === "de" ? "Pilotzugang anfragen" : "Solicitar acceso al piloto"}</a>
