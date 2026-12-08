@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { LoginPageContent } from "@/components/landing/LoginPageContent";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { isAncloraIdentityEnabled } from "@/lib/anclora-identity/env";
 import { AncloraAuthCard } from "@/components/auth/AncloraAuthCard";
 
@@ -21,7 +20,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const error = Array.isArray(rawError) ? rawError[0] : rawError;
   const supportedError = error === "membership_required" || error === "exchange" || error === "retry" || error === "unavailable";
 
-  if (isAncloraIdentityEnabled() && !supportedError) redirect("/api/auth/anclora-identity/login");
+  if (isAncloraIdentityEnabled()) {
+    return <LoginPageContent identityEnabled identityError={supportedError ? error : undefined} />;
+  }
 
   if (supportedError) {
     const membershipRequired = error === "membership_required";

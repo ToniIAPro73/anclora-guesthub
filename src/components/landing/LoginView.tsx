@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { AncloraAuthCard } from "@/components/auth/AncloraAuthCard";
+import { LoginPreferences } from "./LoginPreferences";
 import { useLandingI18n } from "@/lib/i18n/landing";
 import { track } from "./analytics";
 import { APP_HREF } from "./landingData";
@@ -20,8 +21,8 @@ type Phase = "checking" | "form" | "authenticated";
  * access on its own. The actual credential check reuses the existing auth API
  * (fail-closed) so no parallel auth system is introduced.
  */
-export function LoginView() {
-  const { copy } = useLandingI18n();
+export function LoginView({ identityEnabled = false, identityError }: { identityEnabled?: boolean; identityError?: string }) {
+  const { copy, locale } = useLandingI18n();
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("checking");
   const [email, setEmail] = useState("");
@@ -113,6 +114,48 @@ export function LoginView() {
       setRecoverBusy(false);
     }
   }, [copy.login.actionError, copy.login.recoverSuccess, email]);
+
+  if (identityEnabled && phase !== "authenticated") {
+    const membershipRequired = identityError === "membership_required";
+    const retryRequired = identityError === "exchange" || identityError === "retry";
+    const errorCopy = locale === "en"
+      ? membershipRequired
+        ? { title: "Access is not active yet", body: "GuestHub is available to approved pilot participants. Request access and the team will contact you." }
+        : { title: retryRequired ? "Sign-in could not be completed" : "Access is temporarily unavailable", body: retryRequired ? "Please retry the secure sign-in." : "Try again later or request pilot information." }
+      : locale === "de"
+        ? membershipRequired
+          ? { title: "Der Zugang ist noch nicht aktiv", body: "GuestHub ist für freigegebene Pilot-Teilnehmer verfügbar. Beantrage den Zugang, damit das Team dich kontaktieren kann." }
+          : { title: retryRequired ? "Anmeldung konnte nicht abgeschlossen werden" : "Zugang vorübergehend nicht verfügbar", body: retryRequired ? "Bitte versuche die sichere Anmeldung erneut." : "Versuche es später erneut oder frage Pilotinformationen an." }
+        : membershipRequired
+          ? { title: "Tu acceso aún no está activado", body: "GuestHub está disponible para participantes aprobados del piloto. Solicita acceso y te contactaremos." }
+          : { title: retryRequired ? "No se pudo completar el acceso" : "El acceso no está disponible ahora", body: retryRequired ? "Vuelve a intentarlo en unos segundos." : "Inténtalo más tarde o solicita información del piloto." };
+    return (
+      <main className="auth-screen-bg flex min-h-[100svh] flex-col items-center justify-center px-4 py-3">
+        <LoginPreferences />
+        <div className="w-full max-w-[460px]">
+          <AncloraAuthCard
+            mode={identityError ? "gate" : "login"}
+            badge={identityError ? (locale === "en" ? "PILOT ACCESS" : locale === "de" ? "PILOTZUGANG" : "ACCESO AL PILOTO") : (locale === "en" ? "SECURE ACCESS" : locale === "de" ? "SICHERER ZUGANG" : "ACCESO SEGURO")}
+            title={identityError ? errorCopy.title : "Anclora GuestHub"}
+            description={identityError ? errorCopy.body : locale === "en"
+              ? "Continue with Anclora Identity. GuestHub access requires pilot approval."
+              : locale === "de"
+                ? "Melde dich mit Anclora Identity an. Der Zugang zu GuestHub erfordert eine Pilotfreigabe."
+                : "Continúa con Anclora Identity. El acceso a GuestHub requiere aprobación del piloto."}
+            footer={<p>{locale === "en" ? "Secure authentication by Anclora Identity" : locale === "de" ? "Sichere Authentifizierung über Anclora Identity" : "Autenticación segura por Anclora Identity"}</p>}
+          >
+            {identityError && membershipRequired ? (
+              <a className="btn-primary auth-card-action" href="/piloto">{locale === "en" ? "Request pilot access" : locale === "de" ? "Pilotzugang anfragen" : "Solicitar acceso al piloto"}</a>
+            ) : (
+              <a className="btn-primary auth-card-action" href="/api/auth/anclora-identity/login">
+                {identityError ? (locale === "en" ? "Retry sign-in" : locale === "de" ? "Erneut anmelden" : "Volver a intentarlo") : locale === "en" ? "Continue with Anclora Identity" : locale === "de" ? "Mit Anclora Identity fortfahren" : "Continuar con Anclora Identity"}
+              </a>
+            )}
+          </AncloraAuthCard>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="auth-screen-bg flex min-h-[100svh] flex-col items-center justify-center px-4 py-3">
