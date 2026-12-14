@@ -53,7 +53,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   async function logout() {
-    await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
+    const response = await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
+    const data = await response?.json().catch(() => null);
+    if (data?.identityLogoutUrl) {
+      // End the central Anclora Identity session too; Identity brings the browser back to the product.
+      window.location.assign(data.identityLogoutUrl);
+      return;
+    }
     setUser(null);
     setUserMenuOpen(false);
     window.dispatchEvent(new CustomEvent("syncxml:auth-changed"));

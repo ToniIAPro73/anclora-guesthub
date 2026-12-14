@@ -84,7 +84,12 @@ export function LoginView({ identityEnabled = false, identityError }: { identity
     setLogoutBusy(true);
     setError(null);
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      const data = await response.json().catch(() => null);
+      if (data?.identityLogoutUrl) {
+        window.location.assign(data.identityLogoutUrl);
+        return;
+      }
       setPassword("");
       setPhase("form");
       track("logout_success");
