@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { AncloraAuthCard } from "@/components/auth/AncloraAuthCard";
+import { StatusFlag } from "@/components/auth/StatusFlag";
 import { LoginPreferences } from "./LoginPreferences";
 import { useLandingI18n } from "@/lib/i18n/landing";
 import { track } from "./analytics";
@@ -139,21 +140,23 @@ export function LoginView({ identityEnabled = false, identityError }: { identity
         <LoginPreferences />
         <div className="w-full max-w-[460px]">
           <AncloraAuthCard
-            mode={identityError ? "gate" : "login"}
+            mode="login"
             className="auth-card-identity auth-card-identity-elevated"
             badge=""
-            title={identityError ? errorCopy.title : "Anclora GuestHub"}
-            description={identityError ? errorCopy.body : undefined}
+            title="Anclora GuestHub"
             footer={<p>Anclora Identity</p>}
           >
-            {identityError && membershipRequired ? (
-              <a className="btn-primary auth-card-action" href="/piloto">{locale === "en" ? "Request pilot access" : locale === "de" ? "Pilotzugang anfragen" : "Solicitar acceso al piloto"}</a>
-            ) : (
-              <a className="btn-primary auth-card-action" href="/api/auth/anclora-identity/login">
-                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-                {identityError ? (locale === "en" ? "Retry sign-in" : locale === "de" ? "Erneut anmelden" : "Volver a intentarlo") : locale === "en" ? "Continue with Anclora Identity" : locale === "de" ? "Mit Anclora Identity fortfahren" : "Continuar con Anclora Identity"}
-              </a>
-            )}
+            <div className="ac-status-flag-anchor">
+              {identityError && membershipRequired ? (
+                <a className="btn-primary auth-card-action" href="/piloto">{locale === "en" ? "Request pilot access" : locale === "de" ? "Pilotzugang anfragen" : "Solicitar acceso al piloto"}</a>
+              ) : (
+                <a className="btn-primary auth-card-action" href="/api/auth/anclora-identity/login">
+                  <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                  {identityError ? (locale === "en" ? "Retry sign-in" : locale === "de" ? "Erneut anmelden" : "Volver a intentarlo") : locale === "en" ? "Continue with Anclora Identity" : locale === "de" ? "Mit Anclora Identity fortfahren" : "Continuar con Anclora Identity"}
+                </a>
+              )}
+              {identityError ? <StatusFlag testId="identity-flag" tone={membershipRequired ? "info" : "warning"} title={locale === "en" ? "Anclora Identity notice" : locale === "de" ? "Hinweis von Anclora Identity" : "Aviso de Anclora Identity"} message={`${errorCopy.title}. ${errorCopy.body}`} /> : null}
+            </div>
           </AncloraAuthCard>
         </div>
       </main>
