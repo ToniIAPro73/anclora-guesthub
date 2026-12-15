@@ -1981,3 +1981,8 @@ footer[id] {
 .auth-card-identity .ac-status-flag[data-tone="info"] .ac-status-flag__trigger { color: #075985; border-color: #075985; }
 .auth-card-identity:has(.ac-status-flag), .auth-card.auth-card-identity-elevated:has(.ac-status-flag):hover { transform: none !important; }
 @media (hover: none) { .auth-card.auth-card-identity-elevated:hover { transform: none !important; } }
+
+/* Access help under the Identity action: short, quiet, same weight in both themes. */
+.auth-access-help { display: flex; flex-direction: column; gap: 4px; text-align: center; font-size: 0.75rem; line-height: 1.35; }
+.auth-access-help p { margin: 0; }
+.auth-access-help a { font-weight: 600; text-decoration: underline; text-underline-offset: 2px; color: inherit; }

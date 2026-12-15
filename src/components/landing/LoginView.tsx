@@ -144,7 +144,17 @@ export function LoginView({ identityEnabled = false, identityError }: { identity
             className="auth-card-identity auth-card-identity-elevated"
             badge=""
             title="Anclora GuestHub"
-            footer={<p>Anclora Identity</p>}
+            footer={
+              <nav aria-label={locale === "en" ? "Access help" : locale === "de" ? "Zugangshilfe" : "Ayuda de acceso"} className="auth-access-help">
+                <p>
+                  {locale === "en" ? "Access is by pilot approval. " : locale === "de" ? "Der Zugang erfolgt nach Pilotfreigabe. " : "El acceso es por aprobación del piloto. "}
+                  <a href="/piloto">{locale === "en" ? "Request access" : locale === "de" ? "Zugang anfragen" : "Solicitar acceso"}</a>
+                </p>
+                <p>
+                  <a href={`https://anclora-identity.anclora.com/password/recover?client_id=guesthub&ui_locales=${locale}`}>{locale === "en" ? "Forgot your password?" : locale === "de" ? "Passwort vergessen?" : "¿Olvidaste tu contraseña?"}</a>
+                </p>
+              </nav>
+            }
           >
             <div className="ac-status-flag-anchor">
               {identityError && membershipRequired ? (
