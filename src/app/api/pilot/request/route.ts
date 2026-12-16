@@ -4,6 +4,7 @@ import { getInternalReplyTo } from "@/lib/email/delivery";
 import { getRateLimitKey, sensitiveRateLimiter } from "@/lib/security/rateLimit";
 import { envValue } from "@/lib/security/env";
 import { Resend } from "resend";
+import { isGuestHubQaApplicant } from "@/lib/qaAccessRequest";
 
 export const maxDuration = 120;
 
@@ -317,9 +318,16 @@ export async function POST(request: Request) {
   const rateLimit = sensitiveRateLimiter.check(getRateLimitKey(request));
   if (!rateLimit.allowed) return NextResponse.json({ error: "Demasiadas solicitudes" }, { status: 429 });
 
+  const body = await request.json().catch(() => null);
+  const parsed = requestSchema.safeParse(body);
+  if (!parsed.success) return NextResponse.json({ error: "Solicitud inválida" }, { status: 400 });
+
+  const data = parsed.data;
+  // Production QA routing is limited to the exact server-configured synthetic applicant.
+  // Every other applicant retains the regular production intake and its existing notices.
+  const qaRequestScope = isGuestHubQaApplicant(data.email);
   // Nexus contract: canonical NEXUS_GUESTHUB_* names read first, legacy
   // NEXUS_SYNCXML_* kept as fallback (rename 2026-08; cross-repo contract).
-  const qaRequestScope = process.env.GUESTHUB_ACCESS_REQUEST_SCOPE === 'qa';
   const nexusWebhookUrl = qaRequestScope
     ? process.env.NEXUS_QA_GUESTHUB_WEBHOOK_URL
     : process.env.NEXUS_GUESTHUB_WEBHOOK_URL || process.env.NEXUS_SYNCXML_WEBHOOK_URL || process.env.NEXUS_WEBHOOK_URL;
@@ -342,11 +350,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Configuración de envío no disponible" }, { status: 503 });
   }
 
-  const body = await request.json().catch(() => null);
-  const parsed = requestSchema.safeParse(body);
-  if (!parsed.success) return NextResponse.json({ error: "Solicitud inválida" }, { status: 400 });
-
-  const data = parsed.data;
   const idempotencyKey = data.requestId || crypto.randomUUID();
   const acceptsSyntheticOrAnonymizedData = Boolean(data.acceptsSyntheticOrAnonymizedData ?? data.muestraSintetica);
   const normalized = {

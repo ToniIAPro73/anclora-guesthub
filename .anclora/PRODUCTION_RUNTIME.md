@@ -159,8 +159,8 @@ QA_ACCESS_REQUEST_IDENTITY=tonipmi.test@gmail.com
 QA_ACCESS_REQUEST_SCOPE=server-configured Nexus QA organization; never selected by email or client input
 QA_ACCESS_REQUEST_TARGET=Production isolated Nexus QA organization
 QA_ACCESS_REQUEST_ROLE=guesthub:qa
-QA_ACCESS_REQUEST_CONFIGURATION=NEXUS_QA_GUESTHUB_WEBHOOK_URL + NEXUS_QA_GUESTHUB_WEBHOOK_SECRET; Nexus requires GUESTHUB_QA_ORG_ID + GUESTHUB_QA_WEBHOOK_SECRET + GUESTHUB_QA_APPLICANT_EMAIL
-QA_ACCESS_REQUEST_STATUS=Production isolated QA organization and reviewer recorded; local Vercel Development scope, endpoint, and dedicated credential are configured; Nexus Render Production deploy f810466 is live and its matching QA variables are active; GuestHub request 1f46819b-8382-4f56-99a9-dd2c0d84987d is pending; Data Lab request and UI review remain pending
+QA_ACCESS_REQUEST_CONFIGURATION=GUESTHUB_ACCESS_REQUEST_SCOPE=qa + GUESTHUB_QA_APPLICANT_EMAIL + NEXUS_QA_GUESTHUB_WEBHOOK_URL + NEXUS_QA_GUESTHUB_WEBHOOK_SECRET in Vercel Development and Production; Nexus requires GUESTHUB_QA_ORG_ID + GUESTHUB_QA_WEBHOOK_SECRET + GUESTHUB_QA_APPLICANT_EMAIL
+QA_ACCESS_REQUEST_STATUS=Production isolated QA organization and reviewer recorded; Vercel Development and Production QA scope, allowlist, endpoint, and dedicated credential are configured; production code deployment pending; Nexus Render Production deploy f810466 is live and its matching QA variables are active; GuestHub request 1f46819b-8382-4f56-99a9-dd2c0d84987d is pending; Data Lab request and UI review remain pending
 
 For dedicated human QA: Use designated production test identity. Never use Toni's personal account or operational admins as QA accounts. Never delete test account after testing.
 
