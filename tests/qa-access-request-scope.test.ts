@@ -5,7 +5,7 @@ describe('GuestHub isolated QA request routing', () => {
   const env = {
     GUESTHUB_ACCESS_REQUEST_SCOPE: 'qa',
     GUESTHUB_QA_APPLICANT_EMAIL: 'tonipmi.test@gmail.com',
-  } as NodeJS.ProcessEnv
+  }
 
   it('routes only the configured QA applicant to the isolated intake', () => {
     expect(isGuestHubQaApplicant(' TONIPMI.TEST@gmail.com ', env)).toBe(true)
