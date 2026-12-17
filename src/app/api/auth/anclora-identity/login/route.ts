@@ -24,5 +24,8 @@ export async function GET(request: Request) {
   await storeOidcStateCookie({ state, codeVerifier })
 
   const redirectTo = buildLoginRedirect(oidcConfig, { redirectUri, state, codeChallenge })
+  if (new URL(request.url).searchParams.get('prompt') === 'login') {
+    redirectTo.searchParams.set('prompt', 'login')
+  }
   return NextResponse.redirect(redirectTo)
 }

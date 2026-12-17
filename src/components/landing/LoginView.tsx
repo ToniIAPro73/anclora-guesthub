@@ -138,7 +138,7 @@ export function LoginView({ identityEnabled = false, identityError }: { identity
     return (
       <main className="auth-screen-identity relative flex min-h-[100dvh] items-center justify-center px-4 pb-4 pt-16 min-[1024px]:pt-4">
         <LoginPreferences />
-        <div className="w-full max-w-[460px]">
+        <div className="w-full max-w-[440px]">
           <AncloraAuthCard
             mode="login"
             className="auth-card-identity auth-card-identity-elevated"
@@ -166,6 +166,15 @@ export function LoginView({ identityEnabled = false, identityError }: { identity
                 </a>
               )}
               {identityError ? <StatusFlag testId="identity-flag" tone={membershipRequired ? "info" : "warning"} title={locale === "en" ? "Anclora Identity notice" : locale === "de" ? "Hinweis von Anclora Identity" : "Aviso de Anclora Identity"} message={`${errorCopy.title}. ${errorCopy.body}`} /> : null}
+            </div>
+            <div className="mt-2 text-center">
+              <a
+                href="/api/auth/anclora-identity/login?prompt=login"
+                data-testid="anclora-identity-switch-link"
+                className="text-xs underline opacity-80 hover:opacity-100"
+              >
+                {locale === "en" ? "Switch Anclora Identity account" : locale === "de" ? "Anclora-Identity-Konto wechseln" : "Cambiar cuenta de Anclora Identity"}
+              </a>
             </div>
           </AncloraAuthCard>
         </div>
