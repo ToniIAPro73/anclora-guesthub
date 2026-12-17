@@ -412,6 +412,15 @@ export async function POST(request: Request) {
     });
   };
 
+  const nexusResult = await forwardToNexus();
+  if (nexusResult.ok) {
+    return NextResponse.json({
+      ok: true,
+      requestId: idempotencyKey,
+    });
+  }
+
+  // Fallback owner mail only when Nexus forwarding failed or is unconfigured.
   if (!qaRequestScope && resendApiKey && resendFrom && resendTo) {
     try {
       await sendPilotRequestEmail({
@@ -430,15 +439,6 @@ export async function POST(request: Request) {
         message: error instanceof Error ? error.message : String(error),
       });
     }
-  }
-
-  const nexusResult = await forwardToNexus();
-  if (nexusResult.ok) {
-    return NextResponse.json({
-      ok: true,
-      requestId: idempotencyKey,
-      warning: normalized.raw.adminEmailSentBySyncxml ? undefined : "email_not_sent_nexus_registered",
-    });
   }
 
   return NextResponse.json(
